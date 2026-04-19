@@ -12,6 +12,7 @@ import mongoose from "mongoose";
 import QuizAttemptRoutes from "./kambaz/attempts/routes.js";
 import QuestionRoutes from "./kambaz/questions/routes.js";
 import QuizRoutes from "./kambaz/quizzes/routes.js";
+import EnrollmentRoutes from "./kambaz/enrollments/routes.js";
 
 const CONNECTION_STRING =
   process.env.DATABASE_CONNECTION_STRING ||
@@ -69,6 +70,7 @@ AssignmentRoutes(app, db);
 QuestionRoutes(app);
 QuizAttemptRoutes(app);
 QuizRoutes(app);
+EnrollmentRoutes(app, db);
 Lab5(app);
 
 app.listen(process.env.PORT || 4000);
