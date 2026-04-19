@@ -25,7 +25,15 @@ export default function UserRoutes(app) {
     res.json(users);
   };
 
-  const findUserById = (req, res) => { };
+  const findUserById = async (req, res) => {
+    const { userId } = req.params;
+    const user = await dao.findUserById(userId);
+    if (!user) {
+      res.status(404).json({ message: "User not found" });
+      return;
+    }
+    res.json(user);
+  };
   const updateUser = async (req, res) => {
     const { userId } = req.params;
     const userUpdates = req.body;
@@ -74,13 +82,13 @@ const profile = (req, res) => {
     res.json(currentUser);
   };
 
-  app.post("/api/users", createUser);
-  app.get("/api/users", findAllUsers);
-  app.get("/api/users/:userId", findUserById);
-  app.put("/api/users/:userId", updateUser);
-  app.delete("/api/users/:userId", deleteUser);
-  app.post("/api/users/signup", signup);
-  app.post("/api/users/signin", signin);
-  app.post("/api/users/signout", signout);
-  app.post("/api/users/profile", profile);
+app.post("/api/users/signup", signup);
+app.post("/api/users/signin", signin);
+app.post("/api/users/signout", signout);
+app.post("/api/users/profile", profile);
+app.post("/api/users", createUser);
+app.get("/api/users", findAllUsers);
+app.get("/api/users/:userId", findUserById);
+app.put("/api/users/:userId", updateUser);
+app.delete("/api/users/:userId", deleteUser);
 }
