@@ -12,21 +12,41 @@ import mongoose from "mongoose";
 import QuizAttemptRoutes from "./kambaz/attempts/routes.js";
 import QuestionRoutes from "./kambaz/questions/routes.js";
 import QuizRoutes from "./kambaz/quizzes/routes.js";
-const CONNECTION_STRING = process.env.DATABASE_CONNECTION_STRING || "mongodb://127.0.0.1:27017/kambaz"
+
+const CONNECTION_STRING =
+  process.env.DATABASE_CONNECTION_STRING ||
+  "mongodb://127.0.0.1:27017/kambaz";
+
 mongoose.connect(CONNECTION_STRING);
+
 const app = express();
 
 app.set("trust proxy", 1);
 
-app.use(
-  cors({
-    credentials: true,
-    origin: [
-      "http://localhost:3000",
-      process.env.CLIENT_URL,
-    ].filter(Boolean),
-  })
-);
+const allowedOrigins = [
+  "http://localhost:3000",
+  process.env.CLIENT_URL,
+].filter(Boolean);
+
+const corsOptions = {
+  credentials: true,
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+
+    const isExactMatch = allowedOrigins.includes(origin);
+    const isVercelPreview = /^https:\/\/.*\.vercel\.app$/.test(origin);
+
+    if (isExactMatch || isVercelPreview) {
+      return callback(null, true);
+    }
+
+    return callback(new Error(`Not allowed by CORS: ${origin}`));
+  },
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
+
 
 app.use(express.json());
 
@@ -47,9 +67,9 @@ UserRoutes(app, db);
 CourseRoutes(app, db);
 ModulesRoutes(app, db);
 AssignmentRoutes(app, db);
-QuestionRoutes(app)
-QuizAttemptRoutes(app)
-QuizRoutes(app)
+QuestionRoutes(app);
+QuizAttemptRoutes(app);
+QuizRoutes(app);
 Lab5(app);
 
 app.listen(process.env.PORT || 4000);
