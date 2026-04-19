@@ -16,22 +16,32 @@ const CONNECTION_STRING = process.env.DATABASE_CONNECTION_STRING || "mongodb://1
 mongoose.connect(CONNECTION_STRING);
 const app = express();
 
+app.set("trust proxy", 1);
+
 app.use(
   cors({
     credentials: true,
-    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    origin: [
+      "http://localhost:3000",
+      process.env.CLIENT_URL,
+    ].filter(Boolean),
   })
 );
+
+app.use(express.json());
 
 app.use(
   session({
     secret: process.env.SESSION_SECRET || "kambaz",
     resave: false,
     saveUninitialized: false,
+    cookie: {
+      secure: true,
+      sameSite: "none",
+      httpOnly: true,
+    },
   })
 );
-
-app.use(express.json());
 
 UserRoutes(app, db);
 CourseRoutes(app, db);
